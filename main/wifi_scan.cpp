@@ -33,19 +33,21 @@ static void wifi_scan_once(void)
     // Блокирующий скан: функция вернётся, когда эфир будет прослушан.
     esp_err_t err = esp_wifi_scan_start(nullptr, true);
     if (err != ESP_OK) {
-        ESP_LOGW(TAG, "скан не запустился: %s", esp_err_to_name(err));
+        ESP_LOGW(TAG, "scan failed to start: %s", esp_err_to_name(err));
         return;
     }
+
+    // Порядок важен: esp_wifi_scan_get_ap_records() освобождает внутренний
+    // список точек, после неё esp_wifi_scan_get_ap_num() вернёт 0.
+    uint16_t total = 0;
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&total));
 
     wifi_ap_record_t ap[SCAN_MAX_AP];
     uint16_t count = SCAN_MAX_AP;
     memset(ap, 0, sizeof(ap));
     ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&count, ap));
 
-    uint16_t total = 0;
-    esp_wifi_scan_get_ap_num(&total);
-
-    ESP_LOGI(TAG, "найдено сетей: %u (показываем %u)", total, count);
+    ESP_LOGI(TAG, "networks found: %u (showing %u)", total, count);
     for (uint16_t i = 0; i < count; i++) {
         ESP_LOGI(TAG, "  %2u. %-32s ch%-3d %4d dBm  %s",
                  i + 1,

@@ -31,7 +31,7 @@ static void log_disc(const struct ble_gap_disc_desc *disc)
     }
 
     const uint8_t *a = disc->addr.val;  // NimBLE хранит адрес в обратном порядке
-    ESP_LOGI(TAG, "устройство %02x:%02x:%02x:%02x:%02x:%02x  %4d dBm  %s",
+    ESP_LOGI(TAG, "device %02x:%02x:%02x:%02x:%02x:%02x  %4d dBm  %s",
              a[5], a[4], a[3], a[2], a[1], a[0], disc->rssi, name);
 }
 
@@ -43,14 +43,14 @@ static int ble_gap_event(struct ble_gap_event *event, void *arg)
         break;
 
     case BLE_GAP_EVENT_CONNECT:
-        ESP_LOGI(TAG, "подключение %s", event->connect.status == 0 ? "установлено" : "не удалось");
+        ESP_LOGI(TAG, "connection %s", event->connect.status == 0 ? "established" : "failed");
         if (event->connect.status != 0) {
             ble_advertise();
         }
         break;
 
     case BLE_GAP_EVENT_DISCONNECT:
-        ESP_LOGI(TAG, "отключение, снова уходим в рекламу");
+        ESP_LOGI(TAG, "disconnected, restarting advertising");
         ble_advertise();
         break;
 
@@ -93,7 +93,7 @@ static void ble_advertise(void)
         ESP_LOGE(TAG, "ble_gap_adv_start: %d", rc);
         return;
     }
-    ESP_LOGI(TAG, "рекламируемся как \"%s\"", BLE_DEVICE_NAME);
+    ESP_LOGI(TAG, "advertising as \"%s\"", BLE_DEVICE_NAME);
 }
 
 static void ble_scan(void)
@@ -108,7 +108,7 @@ static void ble_scan(void)
         ESP_LOGE(TAG, "ble_gap_disc: %d", rc);
         return;
     }
-    ESP_LOGI(TAG, "сканирование запущено");
+    ESP_LOGI(TAG, "scan started");
 }
 
 // Вызывается, когда контроллер и хост синхронизировались — до этого
@@ -128,7 +128,7 @@ static void ble_on_sync(void)
 
 static void ble_on_reset(int reason)
 {
-    ESP_LOGW(TAG, "стек сброшен, причина %d", reason);
+    ESP_LOGW(TAG, "stack reset, reason %d", reason);
 }
 
 static void ble_host_task(void *param)

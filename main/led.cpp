@@ -21,7 +21,7 @@ static void led_task(void *arg)
     cfg.intr_type = GPIO_INTR_DISABLE;
     ESP_ERROR_CHECK(gpio_config(&cfg));
 
-    ESP_LOGI(TAG, "мигаем на GPIO%d, период %d мс", (int)LED_GPIO, LED_PERIOD_MS * 2);
+    ESP_LOGI(TAG, "blinking on GPIO%d, period %d ms", (int)LED_GPIO, LED_PERIOD_MS * 2);
 
     int level = 0;
     while (true) {
